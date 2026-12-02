@@ -1,188 +1,58 @@
-# 🧠 Explainable AI for Healthcare: Interpretable Diabetes Risk Prediction using SHAP
+# Diabetes XAI | Reproducible explainable classification
 
-## 📌 Overview
+Educational Python ML project using the repository's Pima diabetes dataset, scikit-learn, SHAP and Streamlit. **Not a diagnostic tool or clinically validated risk estimator.**
 
-This project presents an **Explainable AI (XAI)-driven healthcare system** for predicting diabetes risk using machine learning, with a strong focus on **model interpretability and transparency**.
+## Methodology
 
-While traditional machine learning models often act as black boxes, this system integrates **SHAP (Shapley Additive Explanations)** to provide **feature-level insights**, enabling users to understand *why* a prediction was made.
+- Stratified 80/20 holdout; seed 42 by default.
+- Five-fold stratified training-only comparison of logistic regression, random forest and gradient boosting using ROC-AUC, average precision and F1.
+- Invalid zero values in five medical features become missing values; median imputation and scaling are fitted inside each fold.
+- Select by mean CV ROC-AUC; sigmoid calibration using training-only folds. Choose a decision threshold by F1 on outer-fold predictions of the selected calibrated model.
+- Evaluate the final calibrated pipeline on the holdout, including ROC-AUC, average precision, accuracy, F1, precision, sensitivity, specificity, Brier score, log loss and confusion matrix.
+- SHAP explains the actual calibrated probability function using a small training-only background.
 
-> ⚠️ This project emphasizes **trustworthy AI in healthcare**, where interpretability is as important as prediction accuracy.
+Model selection precedes threshold cross-validation, so threshold-selection scores are not an independent estimate of the full selection procedure. The holdout is internal, not external validation. The historical notebook used the same dataset; this is not a prospectively unseen clinical cohort.
 
----
+## Quick start
 
-## 🎯 Research Motivation
-
-In healthcare applications, model predictions must be **interpretable, reliable, and transparent**.
-
-This project addresses:
-
-* Lack of trust in black-box AI models
-* Need for **explainability in medical decision support systems**
-* Importance of understanding feature influence in predictions
-
----
-
-## 🎯 Objectives
-
-* Develop a machine learning model for diabetes prediction
-* Integrate **Explainable AI techniques (SHAP)** for interpretability
-* Provide **patient-level prediction explanations**
-* Build an interactive system demonstrating **human-centered AI**
-
----
-
-## 📊 Dataset
-
-* **Pima Indians Diabetes Dataset**
-* Features:
-
-  * Glucose
-  * BMI
-  * Age
-  * Blood Pressure
-  * Insulin
-  * Skin Thickness
-  * Diabetes Pedigree Function
-
----
-
-## ⚙️ Technologies Used
-
-* Python 🐍
-* Scikit-learn
-* Pandas & NumPy
-* Matplotlib & Seaborn
-* SHAP (Explainable AI)
-* Streamlit (Deployment Interface)
-
----
-
-## 🤖 Methodology
-
-### 🔹 Data Preprocessing
-
-* Missing value handling (median imputation)
-* Feature scaling using StandardScaler
-
-### 🔹 Model Development
-
-* Random Forest Classifier
-* Train-test split and evaluation
-
-### 🔹 Explainability Layer ⭐
-
-* SHAP used to:
-
-  * Quantify feature contributions
-  * Interpret individual predictions
-  * Provide local and global explanations
-
----
-
-## 📈 Results
-
-* Model Accuracy: **~76%**
-* Key Influencing Features:
-
-  * Glucose (highest impact)
-  * BMI
-  * Age
-
-> 📌 SHAP analysis confirms domain-relevant insights, enhancing model credibility.
-
----
-
-## 🧠 Explainable AI (SHAP)
-
-This project goes beyond prediction by enabling:
-
-* **Local Interpretability** → Why a specific patient is predicted diabetic
-* **Global Interpretability** → Which features matter most overall
-
-Example Insight:
-
-> Elevated glucose levels significantly increase predicted diabetes risk, as validated through SHAP feature contributions.
-
----
-
-## 🌐 Interactive Web Application
-
-A **Streamlit-based interface** allows users to:
-
-* Input patient health data
-* Receive real-time predictions
-* View prediction confidence
-* Understand feature-level impact
-
----
-
-## 🚀 How to Run the Project
-
-### 1️⃣ Clone Repository
+Python 3.11 recommended.
 
 ```bash
-git clone https://github.com/your-username/diabetes-xai-project.git
+git clone https://github.com/rakes-dev/diabetes-xai-project.git
 cd diabetes-xai-project
-```
-
-### 2️⃣ Install Dependencies
-
-```bash
+python -m venv .venv
+# Activate the environment for your operating system.
 pip install -r requirements.txt
-```
-
-### 3️⃣ Run Application
-
-```bash
+python -m diabetes.train
+python -m pytest -q
 streamlit run app/app.py
 ```
 
----
+Training creates artifacts/pipeline.joblib and artifacts/metrics.json. Load only trusted locally generated joblib files. The report records dataset SHA-256, seed, package versions, fold scores, selected model, threshold and holdout metrics.
 
-## 📁 Project Structure
+## Results
 
-```
-diabetes-xai-project/
-│
-├── data/
-├── notebooks/
-├── app/
-│   └── app.py
-├── model.pkl
-├── scaler.pkl
-├── README.md
-└── requirements.txt
+No new numerical benchmark is asserted here until training is executed. Consult the generated metrics.json or the CI evaluation-report artifact. The original notebook and pickle files are retained for historical reference only; they are not used by the revised application. Its earlier evaluation included preprocessing leakage and should not be used as a validated benchmark.
+
+## Docker
+
+```bash
+docker build -t diabetes-xai .
+docker run --rm -p 127.0.0.1:8501:8501 diabetes-xai
 ```
 
----
+## Structure
 
-## 🔬 Research Contribution
+- diabetes/pipeline.py — shared preprocessing and candidate models
+- diabetes/train.py — reproducible training and evaluation CLI
+- app/app.py — Streamlit inference and SHAP
+- tests/ — regression and training integration tests
+- data/ — existing dataset
+- notebooks/ — historical exploration
+- .github/workflows/ci.yml — tests, evaluation report and container build
 
-This project contributes by:
+## Limitations
 
-* Demonstrating **Explainable AI in healthcare systems**
-* Bridging the gap between **prediction accuracy and interpretability**
-* Providing a foundation for **trustworthy AI-based decision support systems**
+Small historical dataset; population representativeness, dataset provenance and redistribution rights require verification. No external validation or clinical deployment is claimed. SHAP explains model behavior, not causation. Direct dependencies are pinned; transitive dependencies and platform-level numerical variation remain. Do not enter identifiable patient data.
 
----
-
-## 🔮 Future Work
-
-* Integration with real-world clinical datasets
-* Deployment on cloud platforms
-* Comparison with deep learning models
-* Advanced explainability techniques beyond SHAP
-
----
-
-## 👨‍💻 Author
-
-**Rakesh Sardar**
-MCA Final Year Student
-Aspiring AI & Software Developer
-
----
-
-## 📌 Conclusion
-
-This project highlights the importance of **Explainable AI in sensitive domains like healthcare**, where understanding model decisions is critical for trust, adoption, and ethical AI deployment.
+Author: Rakesh Sardar | https://github.com/rakes-dev
