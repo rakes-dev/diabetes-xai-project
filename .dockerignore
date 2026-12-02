@@ -1,0 +1,7 @@
+.git
+.venv
+__pycache__
+artifacts
+*.pkl
+notebooks
+.pytest_cache
